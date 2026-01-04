@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết Quả Khảo Sát StudyWithMe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            background-image: linear-gradient(to bottom right, #eff6ff, #ffffff, #faf5ff);
+        }
+        .transition-max-height {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 font-sans">
+
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold text-gray-800">StudyWithMe</h1>
+            <p class="text-gray-600 mt-2">Báo cáo phân tích dữ liệu khảo sát</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <div class="flex justify-center mb-8 space-x-4">
+            <button onclick="switchTab('before')" id="btn-before" class="px-6 py-3 rounded-full font-semibold transition-all shadow-md bg-white text-gray-600 hover:bg-gray-50 border border-gray-200">
+                📋 Trước Khảo Sát (100)
+            </button>
+            <button onclick="switchTab('after')" id="btn-after" class="px-6 py-3 rounded-full font-semibold transition-all shadow-md bg-white text-gray-600 hover:bg-gray-50 border border-gray-200">
+                ✅ Sau Khảo Sát (100)
+            </button>
+        </div>
+
+        <div id="survey-container" class="space-y-6">
+            </div>
+
+        <div class="mt-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl shadow-xl p-8 text-white">
+            <h2 class="text-2xl font-bold mb-4">Tổng kết dữ liệu</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
+                    <p id="total-questions" class="text-3xl font-bold">0</p>
+                    <p class="text-sm mt-2">Câu hỏi khảo sát</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
+                    <p class="text-3xl font-bold">100/100</p>
+                    <p class="text-sm mt-2">Mẫu khảo sát (Trước/Sau)</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
+                    <p class="text-3xl font-bold">100%</p>
+                    <p class="text-sm mt-2">Tỷ lệ hoàn thành</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="text-center">
+                <h3 class="text-xl font-semibold mb-2">StudyWithMe</h3>
+                <p class="text-gray-400">Nền tảng học tập thông minh cho học sinh Việt Nam</p>
+                <p class="text-gray-500 text-sm mt-4">© 2025 StudyWithMe. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. CONFIGURATION ---
+        const colors = {
+            blue: "#4A90E2",
+            red: "#E94B3C",
+            orange: "#F5A623",
+            green: "#7ED321"
+        };
+        const colorArray = [colors.blue, colors.red, colors.orange, colors.green];
+
+        // --- 2. DATA ---
+        const surveyData = [
+            // --- PHẦN 1: TRƯỚC KHẢO SÁT (103 phiếu) ---
+            {
+                id: 'b1', group: 'before',
+                question: "Bạn đánh giá mức độ khó khăn khi tìm kiếm tài liệu học tập phù hợp trực tuyến như thế nào?",
+                data: [27, 33, 31, 9],
+                labels: [
+                    "Rất khó - Thường xuyên không biết tìm ở đâu hoặc tài liệu không phù hợp",
+                    "Khó - Thỉnh thoảng mất nhiều thời gian mới tìm được tài liệu phù hợp",
+                    "Bình thường - Đôi khi gặp khó khăn nhưng vẫn tìm được",
+                    "Dễ dàng - Hiếm khi gặp khó khăn, biết rõ nguồn tài liệu tin cậy"
+                ]
+            },
+            {
+                id: 'b2', group: 'before',
+                question: "Bạn có cảm thấy quá tải thông tin (có quá nhiều nguồn, không biết chọn cái nào) khi học trực tuyến không?",
+                data: [37, 36, 24, 3],
+                labels: [
+                    "Luôn luôn - Mỗi lần học online đều cảm thấy bối rối vì quá nhiều thông tin",
+                    "Thường xuyên - Thường cảm thấy lúng túng khi có nhiều lựa chọn",
+                    "Thỉnh thoảng - Đôi khi cảm thấy khó quyết định",
+                    "Không bao giờ - Tôi tự tin lựa chọn nguồn thông tin phù hợp"
+                ]
+            },
+            {
+                id: 'b3', group: 'before',
+                question: "Bạn có định hướng rõ ràng về nghề nghiệp phù hợp với bản thân không?",
+                data: [20, 37, 27, 16],
+                labels: [
+                    "Rất rõ ràng - Tôi biết rõ ngành nghề muốn theo đuổi và lộ trình cụ thể",
+                    "Khá rõ ràng - Đã có vài lựa chọn nghề nghiệp nhất định",
+                    "Chưa rõ lắm - Vẫn còn nhiều băn khoăn về hướng đi",
+                    "Hoàn toàn mơ hồ - Không biết mình phù hợp với nghề gì"
+                ]
+            },
+            {
+                id: 'b4', group: 'before',
+                question: "Bạn có biết và áp dụng các phương pháp học tập khoa học (như Pomodoro, Active Recall, Spaced Repetition...) không?",
+                data: [22, 27, 30, 21],
+                labels: [
+                    "Biết và áp dụng thường xuyên - Các phương pháp này đã trở thành thói quen",
+                    "Biết nhưng chưa áp dụng - Chỉ biết lý thuyết, chưa biết cách thực hành",
+                    "Nghe qua nhưng không rõ - Biết tên nhưng không hiểu cách hoạt động",
+                    "Không biết - Chưa từng nghe về các phương pháp này"
+                ]
+            },
+            {
+                id: 'b5', group: 'before',
+                question: "Bạn đánh giá khả năng lập kế hoạch học tập hiệu quả cho bản thân như thế nào?",
+                data: [12, 42, 28, 18], // Đã sửa lỗi thiếu dấu phẩy ở đây
+                labels: [
+                    "Rất tự tin - Có kế hoạch rõ ràng và thực hiện tốt",
+                    "Khá tự tin - Có kế hoạch nhưng đôi khi chưa thực hiện được",
+                    "Chưa tự tin - Thỉnh thoảng có kế hoạch nhưng khó duy trì",
+                    "Không biết lập - Chưa bao giờ lập được kế hoạch học tập cụ thể"
+                ]
+            },
+            {
+                id: 'b6', group: 'before',
+                question: "Khi gặp khó khăn trong học tập, bạn thường làm gì?",
+                data: [34, 23, 29, 14],
+                labels: [
+                    "Tự tìm cách giải quyết thông qua nhiều nguồn khác nhau",
+                    "Hỏi thầy cô hoặc bạn bè",
+                    "Tìm kiếm trên Google/YouTube nhưng thường không hiệu quả",
+                    "Bỏ qua hoặc bỏ cuộc vì không biết tìm giúp đỡ ở đâu"
+                ]
+            },
+            {
+                id: 'b7', group: 'before',
+                question: "Bạn có mong muốn được hỗ trợ về định hướng nghề nghiệp và lộ trình phát triển bản thân không?",
+                data: [29, 34, 26, 11],
+                labels: [
+                    "Rất cần - Đây là vấn đề tôi đang rất băn khoăn",
+                    "Có cần - Muốn có thông tin để tham khảo thêm",
+                    "Không chắc - Chưa nghĩ nhiều về vấn đề này",
+                    "Không cần - Tôi đã có định hướng rõ ràng rồi"
+                ]
+            },
+            {
+                id: 'b8', group: 'before',
+                question: "Bạn có cảm thấy căng thẳng, mất động lực hoặc cô đơn trong quá trình học tập không?",
+                data: [39, 42, 10, 9],
+                labels: [
+                    "Thường xuyên - Hay cảm thấy áp lực và cô đơn",
+                    "Thỉnh thoảng - Đôi khi cảm thấy mệt mỏi và thiếu động lực",
+                    "Hiếm khi - Chỉ khi gặp áp lực thi cử lớn",
+                    "Không bao giờ - Luôn tự tin và có động lực học tập"
+                ]
+            },
+            {
+                id: 'b9', group: 'before',
+                question: "Bạn có muốn tham gia vào một cộng đồng học tập để trao đổi, hỗ trợ lẫn nhau không?",
+                data: [39, 34, 19, 8],
+                labels: [
+                    "Rất muốn - Tôi cần cộng đồng để chia sẻ và học hỏi",
+                    "Có muốn - Nghe có vẻ thú vị và hữu ích",
+                    "Chưa chắc - Cần xem xét thêm",
+                    "Không muốn - Tôi thích học một mình"
+                ]
+            },
+            {
+                id: 'b10', group: 'before',
+                question: "Nếu có một website tích hợp: tài liệu học tập, định hướng nghề nghiệp, phương pháp học, cộng đồng hỗ trợ, bạn có quan tâm sử dụng không?",
+                data: [50, 32, 14, 4], 
+                labels: [
+                    "Rất quan tâm - Đây chính xác là thứ tôi cần",
+                    "Có quan tâm - Nghe có vẻ hữu ích, muốn thử",
+                    "Không chắc - Cần biết thêm thông tin chi tiết",
+                    "Không quan tâm - Tôi không cần website như vậy"
+                ]
+            },
+
+            // --- PHẦN 2: SAU KHẢO SÁT (10 Câu mới từ ảnh - Tổng 100 phiếu) ---
+            {
+                id: 'a1', group: 'after',
+                question: "Sau khi sử dụng StudyWithMe, việc tìm kiếm tài liệu học tập của bạn có thay đổi gì không?",
+                data: [32, 41, 24, 3], // Tổng 100
+                labels: [
+                    "Dễ dàng hơn nhiều - Giờ tôi tìm được tài liệu phù hợp nhanh chóng", 
+                    "Dễ hơn - Đã giảm bớt khó khăn so với trước", 
+                    "Không thay đổi nhiều - Vẫn gặp khó khăn như trước", 
+                    "Vẫn rất khó - Chưa cải thiện được gì"
+                ]
+            },
+            {
+                id: 'a2', group: 'after',
+                question: "Bạn có còn cảm thấy quá tải thông tin khi học trực tuyến sau khi sử dụng StudyWithMe không?",
+                data: [26, 46, 21, 7], // Tổng 100
+                labels: [
+                    "Không còn - Tôi đã có hệ thống rõ ràng dễ học", 
+                    "Giảm nhiều - Ít cảm thấy quá tải hơn trước", 
+                    "Vẫn như cũ - Không có sự khác biệt", 
+                    "Vẫn quá tải - Chưa giải quyết được vấn đề"
+                ]
+            },
+            {
+                id: 'a3', group: 'after',
+                question: "Sau khi sử dụng website, bạn có định hướng nghề nghiệp rõ ràng hơn không?",
+                data: [39, 39, 22, 0], // Tổng 100
+                labels: [
+                    "Rất rõ ràng - Tôi đã biết chính xác nghề nghiệp phù hợp và lộ trình", 
+                    "Rõ ràng hơn - Đã thu hẹp được phạm vi lựa chọn", 
+                    "Có cải thiện chút ít - Vẫn còn băn khoăn", 
+                    "Không thay đổi - Vẫn mơ hồ như trước"
+                ]
+            },
+            {
+                id: 'a4', group: 'after',
+                question: "Bạn có áp dụng các phương pháp học tập được giới thiệu trên StudyWithMe không?",
+                data: [34, 50, 14, 2], // Tổng 100
+                labels: [
+                    "Thường xuyên áp dụng - Các phương pháp rất hiệu quả với tôi", 
+                    "Thỉnh thoảng áp dụng - Đang luyện tập để thành thạo", 
+                    "Hiếm khi áp dụng - Biết nhưng chưa thực hành nhiều", 
+                    "Không áp dụng - Chưa phù hợp hoặc chưa hiểu rõ"
+                ]
+            },
+            {
+                id: 'a5', group: 'after',
+                question: "Các khóa học lớp 12 (8 môn) trên StudyWithMe có đáp ứng nhu cầu ôn thi của bạn không?",
+                data: [34, 45, 19, 2], // Tổng 100
+                labels: [
+                    "Rất đáp ứng - Nội dung chất lượng, đầy đủ và dễ hiểu", 
+                    "Khá đáp ứng - Hữu ích nhưng cần bổ sung thêm", 
+                    "Đáp ứng ở mức trung bình - Có thể dùng nhưng chưa toàn diện", 
+                    "Chưa đáp ứng - Nội dung chưa phù hợp với tôi"
+                ]
+            },
+            {
+                id: 'a6', group: 'after',
+                question: "Bạn có cảm thấy được truyền cảm hứng từ phần 'Người Thắp Đèn' (câu chuyện của người đi trước) không?",
+                data: [31, 43, 20, 6], // Tổng 100
+                labels: [
+                    "Rất truyền cảm hứng - Giúp tôi có thêm động lực và niềm tin", 
+                    "Có truyền cảm hứng - Cảm thấy thú vị và bổ ích", 
+                    "Bình thường - Không có cảm giác đặc biệt", 
+                    "Không truyền cảm hứng - Chưa tạo được ấn tượng"
+                ]
+            },
+            {
+                id: 'a7', group: 'after',
+                question: "Bạn đánh giá các phương pháp học tập (Pomodoro Timer, Active Recall, Flashcard...) trên StudyWithMe như thế nào?",
+                data: [35, 44, 13, 8], // Tổng 100
+                labels: [
+                    "Rất hữu ích - Đã giúp tôi học hiệu quả hơn nhiều", 
+                    "Khá hữu ích - Cần thực hành thêm để thành thạo", 
+                    "Ít hữu ích - Chưa thấy hiệu quả rõ rệt", 
+                    "Không hữu ích - Không phù hợp với tôi"
+                ]
+            },
+            {
+                id: 'a8', group: 'after',
+                question: "Sau khi sử dụng StudyWithMe, động lực học tập của bạn có thay đổi gì không?",
+                data: [34, 43, 21, 2], // Tổng 100
+                labels: [
+                    "Tăng rất nhiều - Tôi cảm thấy hứng thú và tự tin hơn khi học", 
+                    "Tăng lên - Có động lực hơn trước", 
+                    "Không thay đổi - Vẫn như cũ", 
+                    "Giảm xuống - Ít động lực hơn hoặc thất vọng"
+                ]
+            },
+            {
+                id: 'a9', group: 'after',
+                question: "Bạn có muốn tham gia cộng động học tập (Discord, Diễn đàn) của StudyWithMe để trao đổi và hỗ trợ lẫn nhau không?",
+                data: [42, 37, 18, 3], // Tổng 100
+                labels: [
+                    "Chắc chắn muốn - Tôi rất cần cộng đồng để học tập tốt hơn",
+                    "Có thể sẽ tham gia - Quan tâm và muốn thử",
+                    "Chưa chắc - Cần suy nghĩ thêm",
+                    "Không muốn - Tôi vẫn thích học một mình"
+                ]
+            },
+            {
+                id: 'a10', group: 'after',
+                question: "Bạn có sẵn sàng giới thiệu StudyWithMe cho bạn bè và người thân không?",
+                data: [46, 33, 18, 3], // Tổng 100
+                labels: [
+                    "Chắc chắn sẽ giới thiệu - Đây là website rất hữu ích",
+                    "Có thể sẽ giới thiệu - Nếu bạn bè có nhu cầu",
+                    "Chưa chắc - Cần sử dụng thêm mới quyết định",
+                    "Không giới thiệu - Website chưa phù hợp hoặc chưa đáp ứng mong đợi"
+                ]
+            }
+        ];
+
+        let chartsInstance = {};
+        let currentTab = 'before';
+
+        // --- 3. FUNCTIONS ---
+
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+            updateSummary();
+            switchTab('before'); 
+        });
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            const btnBefore = document.getElementById('btn-before');
+            const btnAfter = document.getElementById('btn-after');
+            
+            const activeClass = "bg-gradient-to-r from-blue-500 to-purple-600 text-white border-transparent transform scale-105";
+            const inactiveClass = "bg-white text-gray-600 hover:bg-gray-50 border-gray-200";
+
+            btnBefore.className = `px-6 py-3 rounded-full font-semibold transition-all shadow-md border ${tabName === 'before' ? activeClass : inactiveClass}`;
+            btnAfter.className = `px-6 py-3 rounded-full font-semibold transition-all shadow-md border ${tabName === 'after' ? activeClass : inactiveClass}`;
+
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById('survey-container');
+            container.innerHTML = ''; 
+
+            const filteredData = surveyData.filter(item => item.group === currentTab);
+
+            filteredData.forEach(item => {
+                // Tính tổng số phiếu từ data
+                const totalVotes = item.data.reduce((a, b) => a + b, 0);
+
+                const itemHTML = `
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-all hover:shadow-xl border border-gray-100">
+                        <button onclick="toggleSection('${item.id}')" class="w-full p-6 text-left flex items-start justify-between hover:bg-gray-50 transition-colors focus:outline-none">
+                            <div class="flex-1">
+                                <h2 class="text-lg font-semibold text-gray-800 pr-4">${item.question}</h2>
+                                <p class="text-sm text-gray-500 mt-2">${totalVotes} câu trả lời</p>
+                            </div>
+                            <div class="flex-shrink-0 ml-4">
+                                <svg id="chevron-${item.id}" class="w-6 h-6 text-gray-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </button>
+                        
+                        <div id="content-${item.id}" class="hidden px-6 pb-6 bg-white">
+                            <div class="flex flex-col lg:flex-row items-center gap-8 mt-4">
+                                <div class="w-full lg:w-1/2 h-[300px] relative flex justify-center">
+                                    <canvas id="canvas-${item.id}"></canvas>
+                                </div>
+                                
+                                <div class="w-full lg:w-1/2 space-y-3">
+                                    ${item.labels.map((label, index) => `
+                                        <div class="flex items-start gap-3">
+                                            <div class="w-4 h-4 rounded-full flex-shrink-0 mt-1" style="background-color: ${colorArray[index]}"></div>
+                                            <div>
+                                                <span class="text-sm font-medium text-gray-700 block">${label}</span>
+                                                <span class="text-xs text-gray-500">${item.data[index]} phiếu (${Math.round(item.data[index]/totalVotes*100)}%)</span>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += itemHTML;
+            });
+        }
+
+        function toggleSection(id) {
+            const content = document.getElementById(`content-${id}`);
+            const chevron = document.getElementById(`chevron-${id}`);
+            
+            const isHidden = content.classList.contains('hidden');
+
+            if (isHidden) {
+                content.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+                if (!chartsInstance[id]) {
+                    drawChart(id);
+                }
+            } else {
+                content.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        function drawChart(id) {
+            const item = surveyData.find(d => d.id === id);
+            const ctx = document.getElementById(`canvas-${id}`).getContext('2d');
+            
+            // Tính lại % để hiển thị trong tooltip
+            const total = item.data.reduce((a, b) => a + b, 0);
+
+            chartsInstance[id] = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: item.labels,
+                    datasets: [{
+                        data: item.data,
+                        backgroundColor: colorArray,
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                            titleColor: '#1f2937',
+                            bodyColor: '#4b5563',
+                            borderColor: '#e5e7eb',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    let val = context.parsed;
+                                    let percent = Math.round((val / total) * 100);
+                                    return ` ${percent}% (${val} người)`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+
+        function updateSummary() {
+            document.getElementById('total-questions').innerText = surveyData.length;
+        }
+
+    </script>
+</body>
+</html>
